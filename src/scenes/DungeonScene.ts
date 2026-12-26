@@ -1,9 +1,8 @@
 import Phaser from "phaser";
 import { GameMap } from "../systems/map";
-import { TILE_SIZE, COLORS } from "../constants";
+import { TILE_SIZE, COLORS, pixelToTile } from "../constants";
 
-// To translate pixels into tiles: x * TILE_SIZE + TILE_SIZE / 2
-// To translate tiles into pixels: x - (TILE_SIZE / 2) / TILE_SIZE
+// To translate tiles to pixels: x * TILE_SIZE + TILE_SIZE / 2
 
 export class DungeonScene extends Phaser.Scene {
     private map!: GameMap;
@@ -59,20 +58,24 @@ export class DungeonScene extends Phaser.Scene {
         // create keyboard event triggers for all direction keys
         this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
             console.log(`${event.key} pressed, player at ${this.player.x}, ${this.player.y}`)
-            if (event.key === 'ArrowUp' && this.tryMove(0, -1)) this.player.y -= TILE_SIZE; // tiles
-            if (event.key === 'ArrowDown'  && this.tryMove(0, 1)) this.player.y += TILE_SIZE; // tiles
-            if (event.key === 'ArrowLeft'  && this.tryMove(-1, 0)) this.player.x -= TILE_SIZE; // tiles
-            if (event.key === 'ArrowRight'  && this.tryMove(1, 0)) this.player.x += TILE_SIZE; // tiles
+            if (event.key === 'ArrowUp') this.tryMove(0, -1); // tiles
+            if (event.key === 'ArrowDown') this.tryMove(0, 1); // tiles
+            if (event.key === 'ArrowLeft') this.tryMove(-1, 0); // tiles
+            if (event.key === 'ArrowRight') this.tryMove(1, 0); // tiles
         });   
     };
     
-    private tryMove(dx: number, dy: number): boolean {  
-        // check a proposed tile change, convert pixels to tiles for player position and call the isWall function, then report validity
-            const xTiles = ((this.player.x - (TILE_SIZE / 2)) / TILE_SIZE) + dx
-            const yTiles = ((this.player.y - (TILE_SIZE / 2)) / TILE_SIZE) + dy
+    private tryMove(dx: number, dy: number): void {  
+        // attempt to move the player 1 tile in the proposed direction, do nothing if blocked.
+            const xTiles = pixelToTile(this.player.x) + dx
+            const yTiles = pixelToTile(this.player.y) + dy
 
             const wallCheck =  this.map.isWall(Math.floor(xTiles), Math.floor(yTiles))
-            return !wallCheck
+
+            if (!wallCheck) {
+                this.player.x +=(TILE_SIZE * dx)
+                this.player.y +=(TILE_SIZE * dy)
+            }
     }
 
 }

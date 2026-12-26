@@ -6,3 +6,5 @@ export const COLORS = {
     floor: 0x1a1a2e,
     player: 0x00ff00
 };
+export const tileToPixel = (n: number): number => (n * TILE_SIZE + TILE_SIZE / 2);
+export const pixelToTile = (n: number): number => Math.floor((n - TILE_SIZE / 2) / TILE_SIZE);
