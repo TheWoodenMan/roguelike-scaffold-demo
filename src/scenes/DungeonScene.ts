@@ -39,7 +39,6 @@ export class DungeonScene extends Phaser.Scene {
         for (let y=0; y< this.map.height; y++) { // tiles 
             for (let x=0; x< this.map.width; x++) { // tiles 
                 const rect = this.tileRects[y * this.map.width + x]
-                    console.log(`Tile at ${x}, ${y} explored: ${this.map.isExplored(x, y)}`)
                 if (this.map.isVisible(x, y)) { // marks the tile as currently visible
                     rect.setVisible(true);
                     rect.setFillStyle(this.map.isWall(x, y) ? COLORS.wall : COLORS.floor); // tiles
