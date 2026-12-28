@@ -154,6 +154,7 @@ export class GameMap {
                 break
             }
         }
+                console.log(`Found a tile at ${tileOutput.x}, ${tileOutput.y} after ${attempts} attempts`)
                 return tileOutput
     }
 

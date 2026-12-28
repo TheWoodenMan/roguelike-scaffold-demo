@@ -96,7 +96,6 @@ export class DungeonScene extends Phaser.Scene {
             const monsterId = monsterArray.length
             const monster = new Monster (monsterId, x, y)
             monsterArray.push(monster)
-            console.log(monsterArray)
 
             // then use phaser to create the monster rectangle
                 this.monsterRects[y * this.map.width + x] = this.add.rectangle(
@@ -107,7 +106,6 @@ export class DungeonScene extends Phaser.Scene {
                     COLORS.monster
             );
             this.monsterRects[y * this.map.width + x].setVisible(false)
-            console.log(this.monsterRects)
             this.map.computeFOV(player.tileX, player.tileY, FOV_RADIUS) // tiles
             this.updateVisibility()
         } 
