@@ -90,7 +90,6 @@ export class GameMap {
                 }
             }
         })
-        console.log('fov source', px, py, 'visible:', this.visibleTiles.size, 'explored:', this.exploredTiles.size, 'monsters:', this.visibleMonsters.size);
     }
 
     inBounds(x: number, y: number): boolean {
@@ -164,7 +163,6 @@ export class GameMap {
                 break
             }
         }
-                console.log(`Found a tile at ${tileOutput.x}, ${tileOutput.y} after ${attempts} attempts`)
                 return tileOutput
     }
 

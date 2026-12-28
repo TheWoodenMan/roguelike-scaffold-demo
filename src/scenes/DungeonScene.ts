@@ -12,7 +12,6 @@ export class DungeonScene extends Phaser.Scene {
     private tileRects: Phaser.GameObjects.Rectangle[] = [];
     private status!: Phaser.GameObjects.Text;
     private winMeter!: Phaser.GameObjects.Text;
-    private endText!: Phaser.GameObjects.Text;
     
     constructor() {
         super('Dungeon');
