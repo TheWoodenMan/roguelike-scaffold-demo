@@ -43,17 +43,27 @@ export class GameMap {
 
         let monsterFound = false;
         if (!this.inBounds(x, y)) {
-             monsterFound = false
+             monsterFound = false;
         } else {
-
         // check vs all monster tiles
             for (let m=0; m < monsterArray.length; m++) { 
                 const monster = monsterArray[m]
                 if ((x === monster.tileX) && (y === monster.tileY)) monsterFound = true
             }
         }
-        console.log(`monster found at: ${x}, ${y}`)
         return monsterFound  
+    }
+
+      isPlayer (x:number, y:number): boolean { // tiles
+        // checks the co-ords given vs the player co-ords given returning a boolean
+
+        let playerFound = false;
+        if (!this.inBounds(x, y)) {
+             playerFound = false;
+        } else {
+             playerFound = ((x === player.tileX) && (y === player.tileY))
+        }
+        return playerFound
     }
 
     computeFOV (px: number, py: number, radius: number): void {
@@ -98,30 +108,32 @@ export class GameMap {
     randomFloorTile(): {x: number, y: number} {
         // generates random, valid, empty floor tile co-ordinates and returns them as an object with x/y keys
 
-        let floorTile = false;
-        let playerTile = false;
-        let monsterTile = false;
-        let outOfBounds = false;
         let seekingTile = true;
+        let attempts = 0;
+        let maxAttempts = MAP_HEIGHT * MAP_WIDTH 
+        
         let tileOutput = {
             x: 0,
             y: 0
         }
 
-        while (seekingTile) {
+        while (seekingTile && (attempts < maxAttempts)) {
             const checkX = Math.floor(RNG.getUniform() * MAP_WIDTH)
             const checkY = Math.floor(RNG.getUniform() * MAP_HEIGHT)
 
-            console.log(`Checking: ${checkX}, ${checkY}`)
+            let visibleTile = false;
+            let wallTile = false;
+            let playerTile = false;
+            let monsterTile = false;
 
-            // check inBounds
-            if (!this.inBounds(checkX, checkY)) outOfBounds = true;
+            // check if wall is visible
+            if (this.isVisible(checkX, checkY)) visibleTile = true;
 
-            // check vs floor tile
-            if (this.tileAt(checkX, checkY) === 'FLOOR') floorTile = true 
+            // check if wall tile, includes bounds check
+            if (this.isWall(checkX, checkY)) wallTile = true;
 
             // check vs player tile
-            if ((checkX === player.tileX) && (checkY === player.tileY)) playerTile = true 
+            if (this.isPlayer(checkX, checkY)) playerTile = true 
 
             // check vs all monster tiles
             for (let m=0; m < monsterArray.length; m++) { 
@@ -130,8 +142,9 @@ export class GameMap {
             }
             
             // keep looking if the tile contains any of these 
-            if (outOfBounds || !floorTile || playerTile || monsterTile) {
-                seekingTile = true
+            if (visibleTile || wallTile || playerTile || monsterTile) {
+                seekingTile = true;
+                attempts++
                 continue
 
             } else {

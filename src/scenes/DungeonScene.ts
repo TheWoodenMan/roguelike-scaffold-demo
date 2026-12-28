@@ -119,6 +119,8 @@ export class DungeonScene extends Phaser.Scene {
             if (event.key === 'ArrowDown') this.tryMove(0, 1); // tiles
             if (event.key === 'ArrowLeft') this.tryMove(-1, 0); // tiles
             if (event.key === 'ArrowRight') this.tryMove(1, 0); // tiles
+            if (event.key === '.') this.endTurn(); // tiles
+            console.log(`key pressed ${event.key}`)
         });   
     };
     
