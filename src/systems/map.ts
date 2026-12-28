@@ -12,7 +12,7 @@ export class GameMap {
 
     private visibleTiles: Set<number> = new Set();
     private exploredTiles: Set<number> = new Set();
-    private visibleMonsters: Set<number> = new Set(); // this is here mainly for debugging monster visibility.
+    private visibleMonsters: Set<number> = new Set();
 
     constructor() {
         const rotMap = new RotMap.Digger(this.width, this.height);
@@ -47,7 +47,7 @@ export class GameMap {
         // check vs all monster tiles
             for (let m=0; m < monsterArray.length; m++) { 
                 const monster = monsterArray[m]
-                if ((x === monster.tileX) && (y === monster.tileY)) monsterFound = true
+                if ((monsterArray[m].status === 'alive') && (x === monster.tileX) && (y === monster.tileY)) monsterFound = true
             }
         }
         return monsterFound  
@@ -81,8 +81,12 @@ export class GameMap {
             if (visibility > 0) {
                     this.visibleTiles.add (y * this.width + x) // if a tile is visible, its position in the 1D array is added to the visibleTiles set
                     this.exploredTiles.add (y * this.width + x) // it is also addded to the exploredTiles set
-                if (this.isMonster(x, y)) {
-                    this.visibleMonsters.add(y * this.width + x)
+                if ((this.isMonster(x, y)) && monsterArray.length) {
+                    for (let m=0; m < monsterArray.length; m++){ // iterate over the monsterArray and add visible monsters to their array
+                        if ((monsterArray[m].tileX === x) && (monsterArray[m].tileY === y)) {
+                            this.visibleMonsters.add(m)
+                        }
+                    }
                 }
             }
         })

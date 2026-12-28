@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { GameMap } from "../systems/map";
-import { TILE_SIZE, COLORS, FOV_RADIUS, tileToPixel, pixelToTile } from "../constants";
+import { TILE_SIZE, COLORS, FOV_RADIUS, tileToPixel } from "../constants";
 import { player, type playerStats } from "../systems/player";
 import { Monster, monsterArray, type monsterStats } from "../systems/monster";
 import { resolveDamage } from "../systems/combat";
@@ -20,6 +20,8 @@ export class DungeonScene extends Phaser.Scene {
     
     create (): void {
         this.map = new GameMap(); // generate a new map
+        monsterArray.length = 0
+        player.hp = 10;
         this.renderMap();
         this.spawnPlayer();
         this.spawnMonster();
@@ -27,12 +29,12 @@ export class DungeonScene extends Phaser.Scene {
         this.spawnMonster();
         this.updateVisibility();
         this.setupInput();
-        this.status = this.add.text(tileToPixel(1), tileToPixel(28), `HP: ${player.hp}`, {
+        this.status = this.add.text(tileToPixel(1), tileToPixel(28), `HP: ${player.hp.toString()} / ${player.maxHp.toString()}`, {
             fontFamily: 'monospace',
             fontSize: '16px',
             color: '#ffffff'
         });
-        this.winMeter = this.add.text(tileToPixel(10), tileToPixel(28), `Wins: ${player.wins}`, {
+        this.winMeter = this.add.text(tileToPixel(12), tileToPixel(28), `Wins: ${player.wins}`, {
             fontFamily: 'monospace',
             fontSize: '16px',
             color: '#ffffff'
@@ -78,19 +80,12 @@ export class DungeonScene extends Phaser.Scene {
                 }
             } 
         // then check monsters by iterating over the monsterRects array of Rectangles
-
         for (let m=0; m< this.monsterRects.length; m++) {
             const monsterRect = this.monsterRects[m]
-            const x = monsterArray[m].tileX
-            const y = monsterArray[m].tileY
 
             if (this.map.isVisibleMonster(m)) { // marks the monster as currently visible
                         monsterRect.setVisible(true);
-                        monsterArray[m].status === 'alive' ? monsterRect.setFillStyle(COLORS.monster) : monsterRect.setFillStyle(COLORS.deadMonster); 
-                    } else if (this.map.isExplored(x, y)) { // marks the tile as explored
-                        // render the memory of the tile
-                        monsterRect.setVisible(true);
-                        monsterArray[m].status === 'alive' ? monsterRect.setFillStyle(COLORS.dimMonster) : monsterRect.setFillStyle(COLORS.deadMonster); 
+                        monsterArray[m].status === 'alive' ? monsterRect.setFillStyle(COLORS.monster) : monsterRect.setFillStyle(COLORS.deadMonster); // hides the monster if invisible.
                 } else { // marks the tile as "never seen"
                         monsterRect.setVisible(false) 
                     }
@@ -110,6 +105,7 @@ export class DungeonScene extends Phaser.Scene {
 
             // then use phaser to create the player rectangle
             this.playerRect = this.add.rectangle(tileToPixel(player.tileX), tileToPixel(player.tileY), TILE_SIZE, TILE_SIZE, COLORS.player) // pixels
+            this.playerRect.setDepth(2)
             this.map.computeFOV(player.tileX, player.tileY, FOV_RADIUS) // tiles
             floor = true
             break;
@@ -130,7 +126,6 @@ export class DungeonScene extends Phaser.Scene {
             // create a new monster and push to the monster array, handling state.
             const monsterId = monsterArray.length // generate the monster id as current length, may cause bugs in future replace with rng gen.
             const monster = new Monster (monsterId, x, y)
-            console.log(`New monster created at ${x}, ${y}`)
             monsterArray.push(monster)
 
             // then use phaser to create the monster rectangle directly into the monsterRects array.
@@ -162,11 +157,8 @@ export class DungeonScene extends Phaser.Scene {
 
     private lockInput(): void {
         // lock the input except for the space key which starts a new game.
+        this.input.keyboard?.removeAllListeners()
         this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
-            if (event.key === 'ArrowUp')this.scene.restart(); // tiles
-            if (event.key === 'ArrowDown')this.scene.restart(); // tiles
-            if (event.key === 'ArrowLeft')this.scene.restart(); // tiles
-            if (event.key === 'ArrowRight')this.scene.restart(); // tiles
             if (event.key === '.') this.scene.restart(); // tiles
             if (event.key === ' ') this.scene.restart(); // tiles
         });   
@@ -180,38 +172,28 @@ export class DungeonScene extends Phaser.Scene {
             const yTile = mover.tileY + dy
 
         // check for each type of object
-            const wallCheck = this.map.isWall((xTile), (yTile)) || false // is the target tile a wall?
-            const playerCheck = this.map.isPlayer((xTile), (yTile)) || false // is the target tile a player?
-            const monsterCheck = this.map.isMonster((xTile), (yTile)) || false // is the target tile a monster?
+            const wallCheck = this.map.isWall((xTile), (yTile)) // is the target tile a wall?
+            const playerCheck = this.map.isPlayer((xTile), (yTile)) // is the target tile a player?
+            const monsterCheck = this.map.isMonster((xTile), (yTile)) // is the target tile a monster?
+            const checkAlive = (dx:number, dy: number):boolean => {
+                let alive = false;
+                for (let m = 0; m < monsterArray.length; m++) {
+                    if ((monsterArray[m].status === 'alive') && (monsterArray[m].tileX === dx) && (monsterArray[m].tileY === dy)) alive = true
+                }
+                return alive;
+            }
 
-                if (wallCheck || monsterCheck || playerCheck) { // if the target tile is occupied, the move is impossible.
-                    console.log(`Invalid move, ${wallCheck?"Wall, ":""}${playerCheck?"Player, ":""}${monsterCheck?"Monster, ":""}in the way.`)
+            const monsterAlive = checkAlive(xTile, yTile)
+
+                if (wallCheck || (monsterAlive && monsterCheck) || playerCheck) { // if the target tile is occupied, the move is impossible.
                     return false;
                 } else { // otherwise the move is valid
-                    console.log(`Move by ${typeof mover} by ${dx}, ${dy} is valid`)
                     return true;
                 }} 
 
-    private findMonsterById(id: number): monsterStats{
-        // Finds a monster by id and returns its object.
-
-        let monster: monsterStats
-            for (let m=0; m < monsterArray.length; m++) {
-                    if ((monsterArray[m].id === id)) {
-                        monster = monsterArray[m];
-                    }
-                }
-
-            console.log(`Found ${monster!}`)
-        return monster!
-
-    }
-
     private moveMonster(id: number, dx: number, dy: number): void {
         // Moves the monster and should only be called after a validity check. 
-        console.log(`moving monster ${id}, at (${monsterArray[id].tileX}, ${monsterArray[id].tileY}) `) 
-
-        const monsterRect = this.monsterRects[id]
+              const monsterRect = this.monsterRects[id]
 
                     // update the mover state
                         monsterArray[id].tileX += dx // tiles
@@ -250,7 +232,7 @@ export class DungeonScene extends Phaser.Scene {
             // if the move is valid, move the player.
             this.movePlayer(dx, dy)} else { // otherwise check for an attack.
 
-                const monsterCheck = this.map.isMonster((xTile), (yTile)) || false // is the target tile a monster?
+                const monsterCheck = this.map.isMonster((xTile), (yTile)) // is the target tile a monster?
 
                 if (monsterCheck) {
                     for (let m=0; m < monsterArray.length; m++){
@@ -276,20 +258,18 @@ export class DungeonScene extends Phaser.Scene {
         const yDiff = player.tileY - monsterArray[id].tileY
         let movePossible = false
         
-        console.log(`Calculating AI for Monster ${id}: ${xDiff}, ${yDiff} from the player`)
         let dx = 0;
         let dy = 0;
 
         // if the difference is 1 tile, try to attack.
             if (Math.abs(xDiff) + Math.abs(yDiff) === 1) {
                 this.resolveAttack(monsterArray[id], player)
-                console.log(`Monster ${monsterArray[id].id} is attacking`)
             }
             // if not, try to move the monster closer to the player along the longest axis first
                 else if (Math.abs(xDiff) > Math.abs(yDiff)) {
                 dx = Math.sign(xDiff);
                 dy = 0;
-                const monster = this.findMonsterById(id)
+                const monster = monsterArray[id]
                 movePossible = this.checkMove(monster, dx, dy)
                 if (movePossible) this.moveMonster(id, dx, dy)
                 else {
@@ -305,8 +285,6 @@ export class DungeonScene extends Phaser.Scene {
                 movePossible = this.checkMove(monsterArray[id], dx, dy)
                 if (movePossible) this.moveMonster(id, dx, dy)
             }
-
-        console.log(`Rect: ${pixelToTile(this.monsterRects[id].x)}, ${pixelToTile(this.monsterRects[id].y)}`,`State: ${monsterArray[id].tileX}, ${monsterArray[id].tileY}` )
     }
 
     private checkDeath():void {
@@ -323,7 +301,6 @@ export class DungeonScene extends Phaser.Scene {
         }
         for (let m = 0; m <monsterArray.length; m++) {
             if (monsterArray[m].hp <= 0) {
-                console.log(`Toggling Monster ${m} state dead`)
                 monsterArray[m].status = 'dead'
                 this.monsterRects[m].fillColor = COLORS.deadMonster
             }
@@ -339,16 +316,12 @@ export class DungeonScene extends Phaser.Scene {
             // count the dead monsters
             if (monsterArray[m].status === 'dead') {
                 deadMonsters++
-        }
+        }}
 
         if (deadMonsters === totalMonsters && player.hp > 0) {
-            player.wins++
+            player.wins+= 1
             player.hp = 10
-            this.winMeter = this.add.text(tileToPixel(10), tileToPixel(28), `Wins: ${player.wins}`, {
-            fontFamily: 'monospace',
-            fontSize: '16px',
-            color: '#ffffff'
-        });
+            this.winMeter.text =  `Wins: ${player.wins}`
             this.endText = this.add.text(tileToPixel(10), tileToPixel(13), `YOU WIN`, {
             fontFamily: 'monospace',
             fontSize: '64px',
@@ -356,22 +329,18 @@ export class DungeonScene extends Phaser.Scene {
             })
             this.lockInput()
         }
-        }
-
-
     }
     
     private endTurn(): void {
         // handle turn end including all monster AI, moves, attacks and visibiltiy updates.
 
-        // iterate over the monsterArray and execute monsterAI for each one in turn
+        // iterate over the monsterArray and execute monsterAI for each one in turn if alive
         for (let m = 0; m < monsterArray.length; m++ ) {
             if (monsterArray[m].status === 'alive') this.monsterAI(m);
         }
 
         // finally compute FOV and update visibility
-        this.status.text = `HP: ${player.hp.toString()}`
-        console.log(this.status.text)
+        this.status.text = `HP: ${player.hp.toString()} / ${player.maxHp.toString()}`
 
         // check for monster/player death
         this.checkDeath();
