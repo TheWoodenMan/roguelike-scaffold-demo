@@ -12,6 +12,7 @@ export class DungeonScene extends Phaser.Scene {
     private tileRects: Phaser.GameObjects.Rectangle[] = [];
     private status!: Phaser.GameObjects.Text;
     private winMeter!: Phaser.GameObjects.Text;
+    private endtext!: Phaser.GameObjects.Text;
     
     constructor() {
         super('Dungeon');
@@ -289,7 +290,7 @@ export class DungeonScene extends Phaser.Scene {
     private checkDeath():void {
         // check the death conditions for the player and all monsters and resolve them
         if (player.hp <= 0) {
-            this.endText = this.add.text(tileToPixel(10), tileToPixel(13), `YOU DIED`, {
+            this.endtext = this.add.text(tileToPixel(10), tileToPixel(13), `YOU DIED`, {
             fontFamily: 'monospace',
             fontSize: '64px',
             color: '#ff0000'
@@ -321,7 +322,7 @@ export class DungeonScene extends Phaser.Scene {
             player.wins+= 1
             player.hp = 10
             this.winMeter.text =  `Wins: ${player.wins}`
-            this.endText = this.add.text(tileToPixel(10), tileToPixel(13), `YOU WIN`, {
+            this.endtext = this.add.text(tileToPixel(10), tileToPixel(13), `YOU WIN`, {
             fontFamily: 'monospace',
             fontSize: '64px',
             color: '#00ff00'
