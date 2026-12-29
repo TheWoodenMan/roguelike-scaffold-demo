@@ -255,8 +255,8 @@ export class DungeonScene extends Phaser.Scene {
         };
 
     private resolveAttack(attacker: monsterStats | playerStats, defender: monsterStats | playerStats ) {
-
         defender.hp = resolveDamage(attacker.attack, defender.hp)
+        this.checkDeath()
     }
 
     private monsterAI(id: number) {
@@ -304,7 +304,6 @@ export class DungeonScene extends Phaser.Scene {
             color: '#ff0000'
         });
         player.wins = 0;
-        player.hp = 10
         this.lockInput();
         }
 
