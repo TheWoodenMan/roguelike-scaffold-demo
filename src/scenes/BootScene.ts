@@ -7,7 +7,22 @@ export class BootScene extends Phaser.Scene {
     }
 
     create(): void {
-        this.add.text(10, 10, 'Basic Roguelike Tech Demo v0.1', {
+        this.add.text(10, 30, 'Basic Roguelike Tech Demo v0.1', {
+            fontFamily: 'monospace',
+            fontSize: '16px',
+            color: '#ffffff'
+        });
+        this.add.text(20, 60, '* Kill all the monsters to advance', {
+            fontFamily: 'monospace',
+            fontSize: '16px',
+            color: '#ffffff'
+        });
+        this.add.text(20, 90, '* Move into monsters to attack them', {
+            fontFamily: 'monospace',
+            fontSize: '16px',
+            color: '#ffffff'
+        });
+        this.add.text(20, 120, '* Monsters attack after you move if they can', {
             fontFamily: 'monospace',
             fontSize: '16px',
             color: '#ffffff'
