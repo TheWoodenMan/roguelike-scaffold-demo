@@ -11,13 +11,12 @@ The project started out as a tech demo of roguelike mechanics and ended as a sma
 
 # How It's Made:
 
-![Vite](./src/assets/vite.svg)
+![Vite](./src/assets/vite.svg)<p>Rot.js</p>
 
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white) <p>Rot.js</p>
 
-![Phaser 4](./src/assets/phaser-logo.svg) https://phaser.io/phaser4
-
-![Rot.js](./src/assets/hero.png) https://github.com/ondras/rot.js/
+<img src="./src/assets/phaser-logo.svg" alt="Phaser" style="width:50%; height:auto;"> <p>Phaser</p>
+<img src="./src/assets/hero.png" alt="Phaser" style="width:50%; height:auto;" href="https://github.com/ondras/rot.js/"><p>Rot.js</p>
 
 # Features
 
