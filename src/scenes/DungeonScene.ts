@@ -13,6 +13,7 @@ export class DungeonScene extends Phaser.Scene {
     private status!: Phaser.GameObjects.Text;
     private winMeter!: Phaser.GameObjects.Text;
     private endtext!: Phaser.GameObjects.Text;
+    private monsterText!: Phaser.GameObjects.Text;
     
     constructor() {
         super('Dungeon');
@@ -29,12 +30,19 @@ export class DungeonScene extends Phaser.Scene {
         this.spawnMonster();
         this.updateVisibility();
         this.setupInput();
+
+        // Create the text UI
         this.status = this.add.text(tileToPixel(1), tileToPixel(28), `HP: ${player.hp.toString()} / ${player.maxHp.toString()}`, {
             fontFamily: 'monospace',
             fontSize: '16px',
             color: '#ffffff'
         });
         this.winMeter = this.add.text(tileToPixel(12), tileToPixel(28), `Wins: ${player.wins}`, {
+            fontFamily: 'monospace',
+            fontSize: '16px',
+            color: '#ffffff'
+        });
+        this.monsterText = this.add.text(tileToPixel(20), tileToPixel(28), `Monsters: ${monsterArray.length}`, {
             fontFamily: 'monospace',
             fontSize: '16px',
             color: '#ffffff'
@@ -299,12 +307,15 @@ export class DungeonScene extends Phaser.Scene {
         player.hp = 10
         this.lockInput();
         }
+        let deadMonsters = 0
         for (let m = 0; m <monsterArray.length; m++) {
             if (monsterArray[m].hp <= 0) {
                 monsterArray[m].status = 'dead'
                 this.monsterRects[m].fillColor = COLORS.deadMonster
+                deadMonsters++
             }
         }
+             this.monsterText.setText(`Monsters: ${monsterArray.length - deadMonsters}`)
     };
 
     private checkWin(): void {
@@ -339,8 +350,8 @@ export class DungeonScene extends Phaser.Scene {
             if (monsterArray[m].status === 'alive') this.monsterAI(m);
         }
 
-        // finally compute FOV and update visibility
-        this.status.text = `HP: ${player.hp.toString()} / ${player.maxHp.toString()}`
+        // Update the HP text
+        this.status.setText(`HP: ${player.hp.toString()} / ${player.maxHp.toString()}`);
 
         // check for monster/player death
         this.checkDeath();

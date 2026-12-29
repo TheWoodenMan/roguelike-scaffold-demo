@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { BootScene } from './scenes/BootScene';
 import { DungeonScene } from './scenes/DungeonScene';
 
 export function createGame(): Phaser.Game {
@@ -8,6 +9,6 @@ export function createGame(): Phaser.Game {
     height: 480,
     pixelArt: true,      // crisp retro pixels, no smoothing
     backgroundColor: '#1a1a2e',
-    scene: [DungeonScene],
+    scene: [BootScene, DungeonScene],
   });
 }
