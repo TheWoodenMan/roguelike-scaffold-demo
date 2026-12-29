@@ -17,7 +17,7 @@ The project started out as a tech demo of roguelike mechanics and ended as a sma
 
 ![Phaser 4](./src/assets/phaser-logo.svg) https://phaser.io/phaser4
 
-![Rot.js](./src/assets/phaser-logo.svg) https://github.com/ondras/rot.js/
+![Rot.js](./src/assets/hero.png) https://github.com/ondras/rot.js/
 
 # Features
 
