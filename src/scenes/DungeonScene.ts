@@ -312,7 +312,6 @@ export class DungeonScene extends Phaser.Scene {
         for (let m = 0; m <monsterArray.length; m++) {
             if (monsterArray[m].hp <= 0) {
                 monsterArray[m].status = 'dead'
-                this.monsterRects[m].fillColor = COLORS.deadMonster
                 deadMonsters++
             }
         }
