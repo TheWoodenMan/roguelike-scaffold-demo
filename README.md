@@ -35,10 +35,6 @@ The project started out as a tech demo of roguelike mechanics and ended as a sma
 
 - Text UI with hp/monster/win tracking. 
 
-## Optimizations
-
-
-
 ## Lessons Learned:
 
 Keeping the state and rendering separate was a key finding of this project, many of the bugs I found happened when the two were conflated. 
