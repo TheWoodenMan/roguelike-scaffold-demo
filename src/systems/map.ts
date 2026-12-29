@@ -75,7 +75,7 @@ export class GameMap {
             return this.inBounds(x, y) && !this.isWall(x, y);
         });
 
-        fov.compute(px, py, radius, (x, y, r, visibility) => {
+        fov.compute(px, py, radius, (x, y, _r, visibility) => {
             // accepts player co-ords and adds the tile to a set for visible/explored tiles and monsters
 
             if (visibility > 0) {

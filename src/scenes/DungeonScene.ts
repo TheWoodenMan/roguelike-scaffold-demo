@@ -25,9 +25,9 @@ export class DungeonScene extends Phaser.Scene {
         player.hp = 10;
         this.renderMap();
         this.spawnPlayer();
-        this.spawnMonster();
-        this.spawnMonster();
-        this.spawnMonster();
+        for (let w=0; w< player.wins +1; w++) {
+                this.spawnMonster();    
+        }
         this.updateVisibility();
         this.setupInput();
 
@@ -307,6 +307,8 @@ export class DungeonScene extends Phaser.Scene {
         player.hp = 10
         this.lockInput();
         }
+
+        // check the array for monsters <0 hp and flag them dead, then update the monster tracker
         let deadMonsters = 0
         for (let m = 0; m <monsterArray.length; m++) {
             if (monsterArray[m].hp <= 0) {
@@ -329,7 +331,8 @@ export class DungeonScene extends Phaser.Scene {
                 deadMonsters++
         }}
 
-        if (deadMonsters === totalMonsters && player.hp > 0) {
+        // check for a win, then resolve and reset the game if successful
+        if ((deadMonsters === totalMonsters) && (player.hp > 0)) {
             player.wins+= 1
             player.hp = 10
             this.winMeter.text =  `Wins: ${player.wins}`
