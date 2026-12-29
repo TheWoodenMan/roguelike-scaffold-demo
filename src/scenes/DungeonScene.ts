@@ -93,7 +93,7 @@ export class DungeonScene extends Phaser.Scene {
 
             if (this.map.isVisibleMonster(m)) { // marks the monster as currently visible
                         monsterRect.setVisible(true);
-                        monsterArray[m].status === 'alive' ? monsterRect.setFillStyle(COLORS.monster) : monsterRect.setFillStyle(COLORS.deadMonster); // hides the monster if invisible.
+                        monsterArray[m].status === 'alive' || monsterRect.setFillStyle(COLORS.monster)
                 } else { // marks the tile as "never seen"
                         monsterRect.setVisible(false) 
                     }
@@ -322,26 +322,29 @@ export class DungeonScene extends Phaser.Scene {
 
     private checkWin(): void {
         // check for win condition (all monsters dead)
-        const totalMonsters = monsterArray.length
-        let deadMonsters = 0;
 
-        for (let m = 0; m < monsterArray.length; m++ ) {
-            // count the dead monsters
-            if (monsterArray[m].status === 'dead') {
-                deadMonsters++
-        }}
+            if (player.hp > 0) {
+            const totalMonsters = monsterArray.length
+            let deadMonsters = 0;
 
-        // check for a win, then resolve and reset the game if successful
-        if ((deadMonsters === totalMonsters) && (player.hp > 0)) {
-            player.wins+= 1
-            player.hp = 10
-            this.winMeter.text =  `Wins: ${player.wins}`
-            this.endtext = this.add.text(tileToPixel(10), tileToPixel(13), `YOU WIN`, {
-            fontFamily: 'monospace',
-            fontSize: '64px',
-            color: '#00ff00'
-            })
-            this.lockInput()
+            for (let m = 0; m < monsterArray.length; m++ ) {
+                // count the dead monsters
+                if (monsterArray[m].status === 'dead') {
+                    deadMonsters++
+            }}
+
+            // check for a win, then resolve and reset the game if successful
+            if ((deadMonsters === totalMonsters) && (player.hp > 0)) {
+                player.wins+= 1
+                player.hp = 10
+                this.winMeter.text =  `Wins: ${player.wins}`
+                this.endtext = this.add.text(tileToPixel(10), tileToPixel(13), `YOU WIN`, {
+                fontFamily: 'monospace',
+                fontSize: '64px',
+                color: '#00ff00'
+                })
+                this.lockInput()
+            }
         }
     }
     
