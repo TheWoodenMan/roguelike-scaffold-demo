@@ -15,8 +15,8 @@ The project started out as a tech demo of roguelike mechanics and ended as a sma
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white) <p>Typescript</p>
 
-<img src="./src/assets/phaser-logo.webp" alt="Phaser" style="display: inline-block; width:2em; height:auto;"> <p>Phaser</p> https://phaser.io/phaser4
-<img src="./src/assets/github-light.webp" alt="Rot.js" style="display: inline-block; width:50%; height:auto;" ><p>Rot.js</p> https://github.com/ondras/rot.js/
+<img src="./src/assets/phaser-logo.webp" alt="Phaser" style="display: inline-block"; width="32"; height:auto;"> <p>Phaser</p> https://phaser.io/phaser4
+<img src="./src/assets/github-light.webp" alt="Rot.js" style="display: inline-block"; width="32"; height:auto;" ><p>Rot.js</p> https://github.com/ondras/rot.js/
 
 # Features
 
